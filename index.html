@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SlotDrop · Workshop seats near Katipunan</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- React from a CDN: no build step, no npm. Three script tags. -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.10/babel.min.js"></script>
+
+  <!-- Tiny registry: Babel runs each View file as its own module, in no fixed order,
+       so each View registers itself here and the app draws once all of them have arrived. -->
+  <script>
+    window.SlotDrop = {
+      views: {},
+      register(name, view) {
+        this.views[name] = view;
+        window.dispatchEvent(new Event("slotdrop:registered"));
+      },
+    };
+  </script>
+</head>
+<body>
+  <div id="root"><p class="boot">Loading SlotDrop…</p></div>
+
+  <!-- VIEW files (JSX). Babel fetches and compiles them, which is why the page must be served over HTTP. -->
+  <script type="text/babel" data-type="module" data-presets="react" src="views/States.js"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="views/Home.js"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="views/Catalog.js"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="views/Detail.js"></script>
+
+  <!-- App shell: header, footer and picking the screen for the current URL. -->
+  <script type="text/babel" data-type="module" data-presets="react">
+    import { useRoute, listHref } from "./viewmodels/RouteViewModel.js";
+
+    const NEEDED = ["ui", "Home", "Catalog", "Detail"];
+
+    function useViewsReady() {
+      const [ready, setReady] = React.useState(false);
+      React.useEffect(() => {
+        const check = () => setReady(NEEDED.every((name) => SlotDrop.views[name]));
+        window.addEventListener("slotdrop:registered", check);
+        check();
+        return () => window.removeEventListener("slotdrop:registered", check);
+      }, []);
+      return ready;
+    }
+
+    function Screen({ route, go }) {
+      const { Home, Catalog, Detail } = SlotDrop.views;
+      if (route.screen === "detail") return <Detail id={route.id} />;
+      if (route.screen === "list") {
+        return <Catalog q={route.q} category={route.category} onSearch={(next) => go(listHref(next))} />;
+      }
+      return <Home />;
+    }
+
+    function App() {
+      const ready = useViewsReady();
+      const { route, go } = useRoute();
+      return (
+        <>
+          <header className="topbar">
+            <a className="logo" href="#/">Slot<span>Drop</span></a>
+            <nav>
+              <a href="#/" aria-current={route.screen === "home" ? "page" : undefined}>Home</a>
+              <a href={listHref()} aria-current={route.screen !== "home" ? "page" : undefined}>Workshops</a>
+            </nav>
+          </header>
+          {ready ? <Screen route={route} go={go} /> : <p className="boot">Loading SlotDrop…</p>}
+          <footer className="footer">
+            Course demo for ITMGT 45.03. Studio names and prices are real; seats are simulated.
+          </footer>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
