@@ -9,3 +9,4 @@
 | Nov 30 | Claude | The ViewModels as hooks, including the four states and the seat badge | Kept `useRequest()` for loading/empty/error/ready; the seat badge is computed only in `CatalogViewModel.js` | Searched "zzz" (empty), went offline (error), clicked Retry (ready again), opened id 999 (not found) |
 | Nov 30 | Claude | The three View files and the CSS for 375px | Kept the layout; Views only draw, no fetch and no state | DevTools device mode at 375px: no sideways scrolling, all buttons at least 44px tall |
 | Nov 30 | Claude | Drafts of the README and this file | Rewrote parts in my own words | Word count under the limits |
+| Nov 30 | Claude | The two DevTools screenshots in `docs/` | Claude served my app, opened Chrome DevTools, and captured the List request (query string, 200, JSON) and the Offline error state next to the Console | Checked each image against §7; switched back online and Retry brought the rows back |
